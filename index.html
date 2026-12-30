@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  
+  <!-- Pengaturan Aplikasi iOS (Add to Home Screen) -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Atheya DB">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2E5395">
+
+  <title>DATABASE ATHEYA FAMILY</title>
+  <style>
+    :root {
+      --blue: #2E5395;
+      --blue-light: #4472C4;
+      --bg: #F5F7FA;
+      --card-bg: #FFFFFF;
+      --text: #222831;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      background: var(--blue);
+      color: white;
+      padding: 28px 16px 64px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: .5px; }
+    header p { margin: 0; opacity: 0.85; font-size: 14px; }
+
+    /* ===== SEARCH ===== */
+    .search-wrap {
+      max-width: 680px;
+      margin: -36px auto 0;
+      padding: 0 16px;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+      padding: 0 16px;
+      min-height: 52px;
+    }
+    .search-box input {
+      border: none;
+      outline: none;
+      flex: 1;
+      min-width: 0;
+      font-size: 16px;
+      font-family: Arial, sans-serif;
+      padding: 14px 0;
+      background: transparent;
+    }
+    .search-box .icon { margin-right: 10px; color: var(--muted); }
+
+    /* ===== LAYOUT ===== */
+    .container { max-width: 1200px; margin: 0 auto; padding: 28px 20px 60px; }
+
+    .categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .cat-chip {
+      padding: 9px 16px;
+      border-radius: 22px;
+      background: white;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.15s;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .cat-chip:hover { border-color: var(--blue-light); }
+    .cat-chip.active {
+      background: var(--blue-light);
+      color: white;
+      border-color: var(--blue-light);
+    }
+    .sub-categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: -12px 0 20px;
+    }
+    .sub-chip {
+      padding: 7px 13px;
+      border-radius: 16px;
+      background: #eef2f9;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--blue);
+      border: 1px solid transparent;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .sub-chip:hover { border-color: var(--blue-light); }
+    .sub-chip.active { background: var(--blue); color: white; }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--muted);
+      gap: 10px;
+    }
+    .refresh-btn {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--blue);
+      min-height: 40px;
+    }
+    .refresh-btn:hover { background: #eef2f9; }
+    .refresh-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* ===== GRID (PC default) ===== */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: box-shadow 0.15s, transform 0.15s;
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover {
+      box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+      transform: translateY(-2px);
+    }
+    .card:active { transform: scale(.98); }
+    .thumb {
+      width: 100%;
+      height: 130px;
+      background: #eef1f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 36px;
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .card-body { padding: 10px 12px 12px; }
+    .card-name {
+      font-size: 13px;
+      font-weight: bold;
+      margin: 0 0 4px;
+      word-break: break-word;
+      line-height: 1.3;
+    }
+    .card-meta { font-size: 11px; color: var(--muted); }
+    .cat-tag {
+      display: inline-block;
+      background: #eef2f9;
+      color: var(--blue);
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 10px;
+      margin-top: 6px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .empty, .loading {
+      text-align: center;
+      color: var(--muted);
+      padding: 60px 20px;
+      font-size: 14px;
+    }
+    .error-msg {
+      color: #b91c1c;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 14px 16px;
+      text-align: center;
+      font-size: 13px;
+    }
+    .marquee-wrap { overflow: hidden; white-space: nowrap; padding: 60px 0; }
+    .marquee-text {
+      display: inline-block;
+      padding-left: 100%;
+      font-size: 32px;
+      font-weight: bold;
+      color: var(--blue);
+      animation: marquee 12s linear infinite;
+    }
+    @keyframes marquee {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+    .spinner {
+      width: 28px; height: 28px;
+      border: 3px solid #dbe3ef;
+      border-top-color: var(--blue-light);
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== PC besar (>= 1200px) ===== */
+    @media (min-width: 1200px) {
+      header { padding: 36px 16px 72px; }
+      header h1 { font-size: 30px; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+      .thumb { height: 140px; }
+    }
+
+    /* ===== Tablet (601px - 900px) ===== */
+    @media (min-width: 601px) and (max-width: 900px) {
+      .grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .thumb { height: 110px; }
+    }
+
+    /* ===== HP (<= 600px) ===== */
+    @media (max-width: 600px) {
+      header {
+        padding: 20px 12px 56px;
+        padding-top: max(20px, calc(env(safe-area-inset-top) + 12px));
+      }
+      header h1 { font-size: 19px; line-height: 1.3; }
+      header p { font-size: 12px; }
+
+      .search-wrap { margin-top: -30px; padding: 0 12px; }
+      .search-box { padding: 0 14px; min-height: 48px; }
+
+      .container {
+        padding: 20px 12px 40px;
+        padding-bottom: max(40px, env(safe-area-inset-bottom));
+      }
+
+      .categories, .sub-categories {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        margin-left: -12px;
+        margin-right: -12px;
+        padding: 2px 12px;
+      }
+      .categories::-webkit-scrollbar,
+      .sub-categories::-webkit-scrollbar { display: none; }
+      .categories { gap: 6px; margin-bottom: 16px; }
+      .sub-categories { margin-top: -6px; margin-bottom: 16px; }
+      .cat-chip { padding: 9px 14px; font-size: 12px; flex: 0 0 auto; }
+      .sub-chip { padding: 7px 12px; font-size: 11px; flex: 0 0 auto; }
+
+      .toolbar { flex-direction: column; align-items: stretch; gap: 8px; }
+      .refresh-btn { width: 100%; text-align: center; min-height: 44px; }
+
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .thumb { height: 100px; font-size: 28px; }
+      .card-body { padding: 8px 10px 10px; }
+      .card-name { font-size: 12px; }
+      .card-meta { font-size: 10px; }
+      .cat-tag { font-size: 9px; padding: 2px 6px; }
+
+      .marquee-text { font-size: 22px; }
+      .marquee-wrap { padding: 40px 0; }
+      .empty, .loading { padding: 30px 16px; font-size: 13px; }
+    }
+
+    @media (max-width: 360px) {
+      header h1 { font-size: 17px; }
+      .marquee-text { font-size: 18px; }
+      .thumb { height: 90px; }
+    }
+
+    @media (hover: none) {
+      .card:hover { box-shadow: none; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>DATABASE ATHEYA FAMILY</h1>
+    <p>Selamat datang di folder saya</p>
+  </header>
+
+  <div class="search-wrap">
+    <div class="search-box">
+      <span class="icon">🔍</span>
+      <input id="searchInput" type="search" placeholder="Ketik nama file atau kata kunci..." autocomplete="off">
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="categories" id="categories"></div>
+    <div class="sub-categories" id="subCategories"></div>
+
+    <div class="toolbar">
+      <span id="resultCount"></span>
+      <button class="refresh-btn" id="refreshBtn">⟳ Refresh dari Drive</button>
+    </div>
+
+    <div id="content">
+      <div class="loading">
+        <div class="spinner"></div>
+        Menghubungkan ke Google Drive...
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // WAJIB DIGANTI sesuai URL Deploy Apps Script & API_KEY di Code.gs Anda
+    // =========================================================================
+    const API_URL = 'PASTE_URL_WEB_APP_EXEC_ANDA_DI_SINI';
+    const API_KEY = 'GANTI_DENGAN_KODE_RAHASIA_ANDA';
+
+    let allFiles = [];
+    let activeCategory = 'Semua';
+    let activeSubCategory = 'Semua';
+
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    async function loadData(forceRefresh) {
+      const btn = document.getElementById('refreshBtn');
+      const content = document.getElementById('content');
+      btn.disabled = true;
+      btn.textContent = '⏳ Memuat...';
+
+      if (forceRefresh) {
+        content.innerHTML = '<div class="loading"><div class="spinner"></div>Memindai ulang Google Drive...</div>';
+      }
+
+      try {
+        const url = `${API_URL}?action=getFileIndex&refresh=${forceRefresh}&key=${encodeURIComponent(API_KEY)}`;
+        const res = await fetch(url);
+        const json = await res.json();
+
+        if (json.status !== 'success') {
+          throw new Error(json.message || 'Gagal memuat data dari server.');
+        }
+
+        onDataLoaded(json.data);
+      } catch (err) {
+        content.innerHTML = `<div class="error-msg">Gagal terhubung ke database: ${esc(err.message)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '⟳ Refresh dari Drive';
+      }
+    }
+
+    function onDataLoaded(files) {
+      allFiles = files || [];
+      renderCategories();
+      renderSubCategories();
+      renderGrid();
+    }
+
+    function renderCategories() {
+      const cats = ['Semua', ...new Set(allFiles.map(f => f.category))];
+      const el = document.getElementById('categories');
+      el.innerHTML = cats.map(c =>
+        `<div class="cat-chip ${c === activeCategory ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)}</div>`
+      ).join('');
+      el.querySelectorAll('.cat-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          activeCategory = chip.getAttribute('data-cat');
+          activeSubCategory = 'Semua';
+          renderCategories();
+          renderSubCategories();
+          renderGrid();
+        });
+      });
+    }
+
+    function renderSubCategories() {
+      const el = document.getElementById('subCategories');
+      const relevant = activeCategory === 'Semua'
+        ? allFiles
+        : allFiles.filter(f => f.category === activeCategory);
+      const subs = [...new Set(relevant.map(f => f.subCategory).filter(s => s))];
+
+      if (subs.length === 0) { el.innerHTML = ''; return; }
+
+      const chips = ['Semua', ...subs];
+      el.innerHTML = chips.map(s =>
+        `<div class="sub-chip ${s === activeSubCategory ? 'active' : ''}" data-sub="${esc(s)}">${esc(s)}</div>`
+      ).join('');
+      el.querySelectorAll('.sub-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          activeSubCategory = chip.getAttribute('data-sub');
+          renderSubCategories();
+          renderGrid();
+        });
+      });
+    }
+
+    function fileIcon(mimeType) {
+      mimeType = mimeType || '';
+      if (mimeType.indexOf('pdf') !== -1) return '📄';
+      if (mimeType.indexOf('spreadsheet') !== -1) return '📊';
+      if (mimeType.indexOf('document') !== -1) return '📝';
+      if (mimeType.indexOf('presentation') !== -1) return '📑';
+      if (mimeType.indexOf('folder') !== -1) return '📁';
+      if (mimeType.indexOf('zip') !== -1) return '🗜️';
+      return '📎';
+    }
+
+    function renderGrid() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const content = document.getElementById('content');
+
+      if (!query && activeCategory === 'Semua' && activeSubCategory === 'Semua') {
+        document.getElementById('resultCount').textContent = '';
+        content.innerHTML = '<div class="marquee-wrap"><span class="marquee-text">Selamat datang di database Atheya</span></div><p class="empty" style="padding-top:0;">Silahkan ketik file yang anda ingin cari</p>';
+        return;
+      }
+
+      const filtered = allFiles.filter(f => {
+        const matchCat = activeCategory === 'Semua' || f.category === activeCategory;
+        const matchSub = activeSubCategory === 'Semua' || f.subCategory === activeSubCategory;
+        const matchQuery = !query
+          || f.name.toLowerCase().includes(query)
+          || f.category.toLowerCase().includes(query)
+          || (f.subCategory && f.subCategory.toLowerCase().includes(query));
+        return matchCat && matchSub && matchQuery;
+      });
+
+      document.getElementById('resultCount').textContent = filtered.length + ' file ditemukan';
+
+      if (filtered.length === 0) {
+        content.innerHTML = '<div class="empty">Tidak ada file yang cocok. Coba kata kunci lain.</div>';
+        return;
+      }
+
+      content.innerHTML = '<div class="grid">' + filtered.map(f => `
+        <div class="card" data-url="${esc(f.url)}">
+          <div class="thumb">
+            ${f.isImage ? `<img src="${esc(f.thumbnailUrl)}" loading="lazy" alt="">` : fileIcon(f.mimeType)}
+          </div>
+          <div class="card-body">
+            <p class="card-name">${esc(f.name)}</p>
+            <div class="card-meta"><span>${esc(f.dateDisplay)}</span></div>
+            <span class="cat-tag">${esc(f.category)}${f.subCategory ? ' / ' + esc(f.subCategory) : ''}</span>
+          </div>
+        </div>
+      `).join('') + '</div>';
+    }
+
+    document.getElementById('content').addEventListener('click', function (e) {
+      const card = e.target.closest('.card');
+      if (card) window.open(card.getAttribute('data-url'), '_blank');
+    });
+
+    document.getElementById('searchInput').addEventListener('input', renderGrid);
+    document.getElementById('refreshBtn').addEventListener('click', () => loadData(true));
+
+    loadData(false);
+  </script>
+</body>
+</html>
